@@ -1,25 +1,34 @@
 <?php
 declare(strict_types=1);
-
 require_once __DIR__ . '/../Api/auth.php';
 require_once __DIR__ . '/../Api/catalog.php';
 require_once __DIR__ . '/../Api/climate_metrics.php';
 require_once __DIR__ . '/../Api/instant_comparisons.php';
-
 $application = flashfood_application($conn);
-$instantComparisons = new FlashFoodInstantComparisons($conn);
+
+$instantComparisons = new FlashFoodInstantComparisons(
+    $conn
+);
 
 $loggedInUser = currentUser();
-$filters = parse_filters($_GET);
-$items = get_catalog_items($conn, $_GET);
 
-$cart_count = $application->cart()->count();
+$filters = parse_filters($_GET);
+$items = get_catalog_items(
+    $conn,
+    $_GET
+);
+
+$cart_count = $application
+    ->cart()
+    ->count();
 
 /* ==========================================
    SAVED WISHLIST PRODUCTS
    ========================================== */
 
-$savedFavorites = $application->favorites()->items();
+$savedFavorites = $application
+    ->favorites()
+    ->items();
 
 $savedFavoriteIds = array_map(
     'intval',
@@ -31,17 +40,27 @@ $savedFavoriteIds = array_map(
    ========================================== */
 
 $type = $filters['type'];
+
 $query = $filters['q'] ?? '';
+
 $pmin = $filters['pmin'];
 $pmax = $filters['pmax'];
+
 $wmin = $filters['wmin'];
 $wmax = $filters['wmax'];
+
 $onlyVeg = $filters['onlyVeg'];
 $onlyMeat = $filters['onlyMeat'];
+
 $lowCO2 = $filters['lowCO2'];
 $midCO2 = $filters['midCO2'];
 $highCO2 = $filters['highCO2'];
+
 $sort = $filters['sort'];
+
+/* ==========================================
+   HELPER FUNCTIONS
+   ========================================== */
 
 function h(mixed $value): string
 {
@@ -52,8 +71,9 @@ function h(mixed $value): string
     );
 }
 
-function product_initial(string $title): string
-{
+function product_initial(
+    string $title
+): string {
     $title = trim($title);
 
     if ($title === '') {
@@ -61,65 +81,100 @@ function product_initial(string $title): string
     }
 
     return mb_strtoupper(
-        mb_substr($title, 0, 1, 'UTF-8'),
+        mb_substr(
+            $title,
+            0,
+            1,
+            'UTF-8'
+        ),
         'UTF-8'
     );
 }
 
-function is_restaurant_item(array $row): bool
-{
+function is_restaurant_item(
+    array $row
+): bool {
     $typeValue = mb_strtolower(
-        (string)($row['type'] ?? $row['category'] ?? ''),
+        (string)(
+            $row['type'] ??
+            $row['category'] ??
+            ''
+        ),
         'UTF-8'
     );
 
-    return str_contains($typeValue, 'restaurant')
-        || str_contains($typeValue, 'meal')
-        || str_contains($typeValue, 'dish');
+    return str_contains(
+        $typeValue,
+        'restaurant'
+    ) ||
+    str_contains(
+        $typeValue,
+        'meal'
+    ) ||
+    str_contains(
+        $typeValue,
+        'dish'
+    );
 }
 
 /* ==========================================
    PRODUCT SECTIONS
    ========================================== */
 
-$popularItems = array_slice($items, 0, 8);
-
-$supermarketItems = array_values(array_filter(
+$popularItems = array_slice(
     $items,
-    static fn(array $row): bool => !is_restaurant_item($row)
-));
+    0,
+    8
+);
 
-$restaurantItems = array_values(array_filter(
-    $items,
-    static fn(array $row): bool => is_restaurant_item($row)
-));
+$supermarketItems = array_values(
+    array_filter(
+        $items,
+        static fn(array $row): bool =>
+            !is_restaurant_item($row)
+    )
+);
+
+$restaurantItems = array_values(
+    array_filter(
+        $items,
+        static fn(array $row): bool =>
+            is_restaurant_item($row)
+    )
+);
 
 $productSections = [
     [
         'id' => 'popular-products',
         'title' => 'Featured products',
-        'description' => 'Explore a selection of products and meals.',
+        'description' =>
+            'Explore a selection of products and meals.',
         'items' => $popularItems,
     ],
     [
         'id' => 'supermarket-products',
         'title' => 'Supermarket products',
-        'description' => 'Explore groceries with climate information.',
+        'description' =>
+            'Explore groceries with climate information.',
         'items' => $supermarketItems,
     ],
     [
         'id' => 'restaurant-meals',
         'title' => 'Restaurant meals',
-        'description' => 'Meals with clear climate information per serving.',
+        'description' =>
+            'Meals with clear climate information per serving.',
         'items' => $restaurantItems,
     ],
 ];
+
 ?>
 
 <!doctype html>
+
 <html lang="en">
 
 <head>
+
     <meta charset="utf-8">
 
     <meta name="viewport"
@@ -128,7 +183,7 @@ $productSections = [
     <title>Flash Food</title>
 
     <link rel="stylesheet"
-          href="../Style/HomeStyle.css?v=20261103-9">
+      href="../Style/HomeStyle.css?v=20261128-9">
 
     <style>
         .add-to-fav button.is-saved svg path {
@@ -138,20 +193,24 @@ $productSections = [
     </style>
 
     <script>
-        window.flashFoodSavedIds = <?= json_encode(
-            $savedFavoriteIds,
-            JSON_HEX_TAG |
-            JSON_HEX_AMP |
-            JSON_HEX_APOS |
-            JSON_HEX_QUOT
-        ) ?>;
+        window.flashFoodSavedIds =
+            <?= json_encode(
+                $savedFavoriteIds,
+                JSON_HEX_TAG |
+                JSON_HEX_AMP |
+                JSON_HEX_APOS |
+                JSON_HEX_QUOT
+            ) ?>;
     </script>
 
-    <script src="../Js/Home.js?v=20261103-8"
-            defer></script>
+    <script src="../Js/Home.js?v=20261128-1"
+            defer>
+    </script>
 
-    <script src="../Js/AddToFav.js?v=20261103-8"
-            defer></script>
+    <script src="../Js/AddToFav.js?v=20261128-1"
+            defer>
+    </script>
+
 </head>
 
 <body>
@@ -161,17 +220,23 @@ $productSections = [
      ========================================== -->
 
 <header class="site-header">
+
     <div class="topbar">
 
+        <!-- LOGO -->
         <a class="brand"
            href="./home.php">
 
             <span class="brand-mark"
-                  aria-hidden="true"></span>
+                  aria-hidden="true">
+            </span>
 
-            <span>Flash Food</span>
+            <span>
+                Flash Food
+            </span>
         </a>
 
+        <!-- NAVIGATION -->
         <nav class="main-nav"
              aria-label="Main navigation">
 
@@ -184,8 +249,10 @@ $productSections = [
                href="./about.php">
                 About us
             </a>
+
         </nav>
 
+        <!-- HEADER ACTIONS -->
         <div class="header-actions">
 
             <!-- WISHLIST -->
@@ -207,10 +274,14 @@ $productSections = [
                      stroke-linejoin="round"
                      aria-hidden="true">
 
-                    <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/>
+                    <path
+                        d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z">
+                    </path>
                 </svg>
 
-                <span>Wishlist</span>
+                <span>
+                    Wishlist
+                </span>
             </a>
 
             <!-- CART -->
@@ -232,16 +303,23 @@ $productSections = [
                      stroke-linejoin="round"
                      aria-hidden="true">
 
-                    <path d="M3 3h2l3 12h11l2-8H6"/>
+                    <path d="M3 3h2l3 12h11l2-8H6">
+                    </path>
+
                     <circle cx="9"
                             cy="20"
-                            r="1"/>
+                            r="1">
+                    </circle>
+
                     <circle cx="18"
                             cy="20"
-                            r="1"/>
+                            r="1">
+                    </circle>
                 </svg>
 
-                <span>Cart</span>
+                <span>
+                    Cart
+                </span>
 
                 <span class="cart-count">
                     <?= (int)$cart_count ?>
@@ -269,15 +347,22 @@ $productSections = [
 
                     <circle cx="12"
                             cy="8"
-                            r="4"/>
+                            r="4">
+                    </circle>
 
-                    <path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+                    <path d="M4 21v-2a8 8 0 0 1 16 0v2">
+                    </path>
                 </svg>
 
                 <span>
-                    <?php if ($loggedInUser !== null): ?>
+                    <?php if (
+                        $loggedInUser !== null
+                    ): ?>
 
-                        Hi, <?= h($loggedInUser['name']) ?>
+                        Hi,
+                        <?= h(
+                            $loggedInUser['name']
+                        ) ?>
 
                     <?php else: ?>
 
@@ -300,12 +385,16 @@ $productSections = [
     <div class="hero-content">
 
         <h1>
-            Shop smarter.
+            Choose with
             <br>
-            <span>Choose greener.</span>
+
+            <span>
+                climate in mind.
+            </span>
         </h1>
 
     </div>
+
 </section>
 
 <div id="climate-anchor"></div>
@@ -316,6 +405,7 @@ $productSections = [
 
 <div class="browse-toolbar">
 
+    <!-- FILTER BUTTON -->
     <button type="button"
             class="browse-filter-button"
             id="home-filter-toggle"
@@ -333,31 +423,46 @@ $productSections = [
              stroke-linejoin="round"
              aria-hidden="true">
 
-            <path d="M4 7h16M7 12h10M10 17h4"/>
+            <path d="M4 7h16M7 12h10M10 17h4">
+            </path>
         </svg>
 
-        <span>Filters</span>
+        <span>
+            Filters
+        </span>
     </button>
 
+    <!-- PRODUCT TYPE TABS -->
     <nav class="tabs"
          aria-label="Browse by type">
 
-        <a class="pill <?= $type === 'all' ? 'is-active' : '' ?>"
+        <a class="pill <?= $type === 'all'
+            ? 'is-active'
+            : '' ?>"
            href="?type=all">
+
             All
         </a>
 
-        <a class="pill <?= $type === 'restaurant' ? 'is-active' : '' ?>"
+        <a class="pill <?= $type === 'restaurant'
+            ? 'is-active'
+            : '' ?>"
            href="?type=restaurant">
+
             Restaurants
         </a>
 
-        <a class="pill <?= $type === 'market' ? 'is-active' : '' ?>"
+        <a class="pill <?= $type === 'market'
+            ? 'is-active'
+            : '' ?>"
            href="?type=market">
+
             Supermarket
         </a>
+
     </nav>
 
+    <!-- SEARCH -->
     <form class="search"
           method="get"
           action="../Api/smart_search.php">
@@ -377,6 +482,7 @@ $productSections = [
             Search
         </button>
     </form>
+
 </div>
 
 <!-- ==========================================
@@ -385,6 +491,7 @@ $productSections = [
 
 <div class="catalog-layout">
 
+    <!-- FILTER BACKDROP -->
     <button type="button"
             class="filter-backdrop"
             id="filter-backdrop"
@@ -392,7 +499,10 @@ $productSections = [
             hidden>
     </button>
 
-    <!-- FILTER SIDEBAR -->
+    <!-- ======================================
+         FILTER SIDEBAR
+         ====================================== -->
+
     <aside class="catalog-sidebar"
            role="dialog"
            aria-modal="true"
@@ -404,7 +514,8 @@ $productSections = [
 
             <summary class="filter-btn">
 
-                <span class="filter-button-mark"></span>
+                <span class="filter-button-mark">
+                </span>
 
                 Filters
             </summary>
@@ -430,7 +541,9 @@ $productSections = [
                     <div class="filter-title">
 
                         <div>
-                            <h3>Filter products</h3>
+                            <h3>
+                                Filter products
+                            </h3>
 
                             <p>
                                 Choose the filters that suit you.
@@ -443,12 +556,10 @@ $productSections = [
                                 aria-label="Close filters">
                             &times;
                         </button>
+
                     </div>
 
-                    <!-- ======================================
-                         PRICE AND WEIGHT
-                         ====================================== -->
-
+                    <!-- PRICE AND WEIGHT -->
                     <section class="filter-group filter-group--ranges">
 
                         <!-- PRICE -->
@@ -456,7 +567,9 @@ $productSections = [
 
                             <div class="filter-section-header">
 
-                                <h4>Maximum price</h4>
+                                <h4>
+                                    Maximum price
+                                </h4>
 
                                 <span class="range-value">
 
@@ -468,6 +581,7 @@ $productSections = [
 
                                     DKK
                                 </span>
+
                             </div>
 
                             <input type="hidden"
@@ -476,27 +590,39 @@ $productSections = [
 
                             <div class="single-range">
 
-                                <input class="single-range__input"
-                                       id="priceMax"
-                                       aria-label="Maximum price in DKK"
-                                       type="range"
-                                       name="pmax"
-                                       min="0"
-                                       max="500"
-                                       step="1"
-                                       value="<?= h(
-                                           $pmax !== null
-                                               ? max(
-                                                   0,
-                                                   min(500, $pmax)
-                                               )
-                                               : 500
-                                       ) ?>">
+                                <input
+                                    class="single-range__input"
+                                    id="priceMax"
+                                    aria-label="Maximum price in DKK"
+                                    type="range"
+                                    name="pmax"
+                                    min="0"
+                                    max="500"
+                                    step="1"
+                                    value="<?= h(
+                                        $pmax !== null
+                                            ? max(
+                                                0,
+                                                min(
+                                                    500,
+                                                    $pmax
+                                                )
+                                            )
+                                            : 500
+                                    ) ?>">
+
                             </div>
 
                             <div class="range-scale">
-                                <span>0 DKK</span>
-                                <span>500 DKK</span>
+
+                                <span>
+                                    0 DKK
+                                </span>
+
+                                <span>
+                                    500 DKK
+                                </span>
+
                             </div>
                         </div>
 
@@ -505,7 +631,9 @@ $productSections = [
 
                             <div class="filter-section-header">
 
-                                <h4>Maximum weight</h4>
+                                <h4>
+                                    Maximum weight
+                                </h4>
 
                                 <span class="range-value">
 
@@ -517,6 +645,7 @@ $productSections = [
 
                                     g
                                 </span>
+
                             </div>
 
                             <input type="hidden"
@@ -525,35 +654,44 @@ $productSections = [
 
                             <div class="single-range">
 
-                                <input class="single-range__input"
-                                       id="weightMax"
-                                       aria-label="Maximum weight in grams"
-                                       type="range"
-                                       name="wmax"
-                                       min="0"
-                                       max="5000"
-                                       step="50"
-                                       value="<?= h(
-                                           $wmax !== null
-                                               ? max(
-                                                   0,
-                                                   min(5000, $wmax)
-                                               )
-                                               : 5000
-                                       ) ?>">
+                                <input
+                                    class="single-range__input"
+                                    id="weightMax"
+                                    aria-label="Maximum weight in grams"
+                                    type="range"
+                                    name="wmax"
+                                    min="0"
+                                    max="5000"
+                                    step="50"
+                                    value="<?= h(
+                                        $wmax !== null
+                                            ? max(
+                                                0,
+                                                min(
+                                                    5000,
+                                                    $wmax
+                                                )
+                                            )
+                                            : 5000
+                                    ) ?>">
+
                             </div>
 
                             <div class="range-scale">
-                                <span>0 g</span>
-                                <span>5000 g</span>
+
+                                <span>
+                                    0 g
+                                </span>
+
+                                <span>
+                                    5000 g
+                                </span>
+
                             </div>
                         </div>
                     </section>
 
-                    <!-- ======================================
-                         DIET
-                         ====================================== -->
-
+                    <!-- DIET -->
                     <section class="filter-group filter-group--choices">
 
                         <h4 class="group-title">
@@ -571,7 +709,9 @@ $productSections = [
                                            ? 'checked'
                                            : '' ?>>
 
-                                <span>Vegetarian only</span>
+                                <span>
+                                    Vegetarian only
+                                </span>
                             </label>
 
                             <label class="filter-row filter-choice">
@@ -583,15 +723,15 @@ $productSections = [
                                            ? 'checked'
                                            : '' ?>>
 
-                                <span>Meat products only</span>
+                                <span>
+                                    Meat products only
+                                </span>
                             </label>
+
                         </div>
                     </section>
 
-                    <!-- ======================================
-                         CLIMATE IMPACT
-                         ====================================== -->
-
+                    <!-- CLIMATE IMPACT -->
                     <section class="filter-group filter-group--choices">
 
                         <h4 class="group-title">
@@ -610,9 +750,12 @@ $productSections = [
                                            : '' ?>>
 
                                 <span class="impact-dot impact-low"
-                                      aria-hidden="true"></span>
+                                      aria-hidden="true">
+                                </span>
 
-                                <span>Green leaf</span>
+                                <span>
+                                    Green leaf
+                                </span>
                             </label>
 
                             <label class="filter-row climate-choice">
@@ -625,9 +768,12 @@ $productSections = [
                                            : '' ?>>
 
                                 <span class="impact-dot impact-medium"
-                                      aria-hidden="true"></span>
+                                      aria-hidden="true">
+                                </span>
 
-                                <span>Golden leaf</span>
+                                <span>
+                                    Golden leaf
+                                </span>
                             </label>
 
                             <label class="filter-row climate-choice">
@@ -640,17 +786,18 @@ $productSections = [
                                            : '' ?>>
 
                                 <span class="impact-dot impact-high"
-                                      aria-hidden="true"></span>
+                                      aria-hidden="true">
+                                </span>
 
-                                <span>Earth leaf</span>
+                                <span>
+                                    Earth leaf
+                                </span>
                             </label>
+
                         </div>
                     </section>
 
-                    <!-- ======================================
-                         SORT
-                         ====================================== -->
-
+                    <!-- SORT -->
                     <section class="filter-group filter-group--sort">
 
                         <h4 class="group-title">
@@ -664,6 +811,7 @@ $productSections = [
                                 <?= $sort === 'eco'
                                     ? 'selected'
                                     : '' ?>>
+
                                 Eco first
                             </option>
 
@@ -671,6 +819,7 @@ $productSections = [
                                 <?= $sort === 'price_asc'
                                     ? 'selected'
                                     : '' ?>>
+
                                 Price low → high
                             </option>
 
@@ -678,6 +827,7 @@ $productSections = [
                                 <?= $sort === 'price_desc'
                                     ? 'selected'
                                     : '' ?>>
+
                                 Price high → low
                             </option>
 
@@ -685,34 +835,37 @@ $productSections = [
                                 <?= $sort === 'newest'
                                     ? 'selected'
                                     : '' ?>>
+
                                 Newest
                             </option>
+
                         </select>
                     </section>
 
-                    <!-- ======================================
-                         FILTER ACTIONS
-                         ====================================== -->
-
+                    <!-- FILTER ACTIONS -->
                     <div class="filter-actions">
 
                         <button class="apply-button"
                                 type="submit">
+
                             Apply filters
                         </button>
 
                         <a class="reset-button"
                            href="home.php">
+
                             Reset
                         </a>
+
                     </div>
+
                 </form>
             </div>
         </details>
     </aside>
 
     <!-- ======================================
-         PRODUCTS
+         PRODUCT CONTENT
          ====================================== -->
 
     <main class="container"
@@ -722,9 +875,12 @@ $productSections = [
 
             <div class="no-results">
 
-                <div class="no-results-mark"></div>
+                <div class="no-results-mark">
+                </div>
 
-                <h3>No products found</h3>
+                <h3>
+                    No products found
+                </h3>
 
                 <p>
                     No products match your selected filters.
@@ -732,48 +888,68 @@ $productSections = [
 
                 <a class="reset-button"
                    href="home.php">
+
                     Reset filters
                 </a>
+
             </div>
 
         <?php else: ?>
 
             <div class="product-sections">
 
-                <?php foreach ($productSections as $section): ?>
+                <?php foreach (
+                    $productSections as $section
+                ): ?>
 
-                    <?php if (!empty($section['items'])): ?>
+                    <?php if (
+                        !empty($section['items'])
+                    ): ?>
 
-                        <section class="product-section"
-                                 id="<?= h($section['id']) ?>">
+                        <section
+                            class="product-section"
+                            id="<?= h(
+                                $section['id']
+                            ) ?>">
 
                             <header class="product-section-header">
 
                                 <div>
+
                                     <h3>
-                                        <?= h($section['title']) ?>
+                                        <?= h(
+                                            $section['title']
+                                        ) ?>
                                     </h3>
 
                                     <p>
-                                        <?= h($section['description']) ?>
+                                        <?= h(
+                                            $section['description']
+                                        ) ?>
                                     </p>
+
                                 </div>
+
                             </header>
 
-                            <div class="grid-cards"
-                                 aria-label="<?= h(
-                                     $section['title']
-                                 ) ?>">
+                            <div
+                                class="grid-cards"
+                                aria-label="<?= h(
+                                    $section['title']
+                                ) ?>">
 
                                 <?php foreach (
                                     $section['items'] as $row
                                 ): ?>
 
                                     <?php
+
                                     $productId = (int)$row['id'];
 
                                     $isFavorite = isset(
-                                        $savedFavorites[$productId]
+                                        $savedFavorites[
+                                            $productId
+                                        ]
                                     );
 
                                     $sig = is_array(
@@ -816,15 +992,17 @@ $productSections = [
                                     );
 
                                     $instantContext =
-                                        $instantComparisons->context(
-                                            $climate,
-                                            $productId
-                                        );
+                                        $instantComparisons
+                                            ->context(
+                                                $climate,
+                                                $productId
+                                            );
 
                                     $instantText =
-                                        $instantComparisons->read(
-                                            $instantContext
-                                        )['text'];
+                                        $instantComparisons
+                                            ->read(
+                                                $instantContext
+                                            )['text'];
 
                                     $productUrl =
                                         'product.php?id=' .
@@ -837,72 +1015,88 @@ $productSections = [
                                         $productId;
 
                                     $weight =
-                                        $sig['weight_g'] ?? null;
+                                        $sig['weight_g'] ??
+                                        null;
 
-                                    $titleHasWeight = preg_match(
-                                        '/\d+(?:[.,]\d+)?\s*(?:kg|g|ml|l)\b/i',
-                                        (string)$row['title']
-                                    ) === 1;
+                                    $titleHasWeight =
+                                        preg_match(
+                                            '/\d+(?:[.,]\d+)?\s*(?:kg|g|ml|l)\b/i',
+                                            (string)$row['title']
+                                        ) === 1;
+
                                     ?>
 
                                     <article class="card">
 
-                                        <!-- WISHLIST HEART -->
-                                        <form class="card-favourite add-to-fav"
-                                              action="../Api/AddFav.php"
-                                              method="post">
+                                        <!-- WISHLIST -->
+                                        <form
+                                            class="card-favourite add-to-fav"
+                                            action="../Api/AddFav.php"
+                                            method="post">
 
-                                            <input type="hidden"
-                                                   name="product_id"
-                                                   value="<?= $productId ?>">
+                                            <input
+                                                type="hidden"
+                                                name="product_id"
+                                                value="<?= $productId ?>">
 
-                                            <input type="hidden"
-                                                   name="csrf_token"
-                                                   value="<?= h(
-                                                       csrfToken()
-                                                   ) ?>">
+                                            <input
+                                                type="hidden"
+                                                name="csrf_token"
+                                                value="<?= h(
+                                                    csrfToken()
+                                                ) ?>">
 
-                                            <input type="hidden"
-                                                   name="wishlist_action"
-                                                   value="<?= $isFavorite
-                                                       ? 'remove'
-                                                       : 'add' ?>">
+                                            <input
+                                                type="hidden"
+                                                name="wishlist_action"
+                                                value="<?= $isFavorite
+                                                    ? 'remove'
+                                                    : 'add' ?>">
 
-                                            <button type="submit"
-                                                    class="<?= $isFavorite
-                                                        ? 'is-saved'
-                                                        : '' ?>"
-                                                    aria-pressed="<?= $isFavorite
-                                                        ? 'true'
-                                                        : 'false' ?>"
-                                                    aria-label="<?= $isFavorite
-                                                        ? 'Remove from wishlist'
-                                                        : 'Add to wishlist' ?>">
+                                            <button
+                                                type="submit"
+                                                class="<?= $isFavorite
+                                                    ? 'is-saved'
+                                                    : '' ?>"
+                                                aria-pressed="<?= $isFavorite
+                                                    ? 'true'
+                                                    : 'false' ?>"
+                                                aria-label="<?= $isFavorite
+                                                    ? 'Remove from wishlist'
+                                                    : 'Add to wishlist' ?>">
 
-                                                <svg viewBox="0 0 24 24"
-                                                     fill="none"
-                                                     xmlns="http://www.w3.org/2000/svg"
-                                                     aria-hidden="true">
+                                                <svg
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                    aria-hidden="true">
 
                                                     <path
                                                         d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"
                                                         stroke="currentColor"
                                                         stroke-width="1.8"
                                                         stroke-linecap="round"
-                                                        stroke-linejoin="round"/>
+                                                        stroke-linejoin="round">
+                                                    </path>
                                                 </svg>
+
                                             </button>
                                         </form>
 
                                         <!-- PRODUCT IMAGE -->
-                                        <a class="product-visual"
-                                           href="<?= h($productUrl) ?>"
-                                           aria-label="View details for <?= h(
-                                               $row['title']
-                                           ) ?>">
+                                        <a
+                                            class="product-visual"
+                                            href="<?= h(
+                                                $productUrl
+                                            ) ?>"
+                                            aria-label="View details for <?= h(
+                                                $row['title']
+                                            ) ?>">
 
                                             <?php if (
-                                                !empty($row['image'])
+                                                !empty(
+                                                    $row['image']
+                                                )
                                             ): ?>
 
                                                 <img
@@ -918,45 +1112,54 @@ $productSections = [
                                             <?php else: ?>
 
                                                 <div class="product-placeholder">
+
                                                     <?= h(
                                                         product_initial(
                                                             (string)$row['title']
                                                         )
                                                     ) ?>
+
                                                 </div>
 
                                             <?php endif; ?>
+
                                         </a>
 
-                                        <!-- PRODUCT CONTENT -->
+                                        <!-- PRODUCT INFORMATION -->
                                         <div class="product-content">
 
                                             <h4 class="product-title-row">
 
-                                                <a class="product-name-link"
-                                                   href="<?= h(
-                                                       $productUrl
-                                                   ) ?>">
+                                                <a
+                                                    class="product-name-link"
+                                                    href="<?= h(
+                                                        $productUrl
+                                                    ) ?>">
 
                                                     <?= h(
                                                         $row['title']
                                                     ) ?>
                                                 </a>
+
                                             </h4>
 
                                             <div class="merchant-name">
+
                                                 <?= h(
                                                     $row['merchant']
                                                 ) ?>
+
                                             </div>
 
                                             <div class="price">
+
                                                 <?= number_format(
                                                     (float)$row['price'],
                                                     2,
                                                     ',',
                                                     '.'
                                                 ) ?> kr.
+
                                             </div>
 
                                             <?php if (
@@ -967,29 +1170,34 @@ $productSections = [
                                                 <div class="product-meta">
 
                                                     <span>
-                                                        <?= (int)$weight ?> g
+                                                        <?= (int)$weight ?>
+                                                        g
                                                     </span>
+
                                                 </div>
 
                                             <?php endif; ?>
 
                                             <!-- CLIMATE INFORMATION -->
-                                            <div class="climate-summary <?= h(
-                                                $co2Class
-                                            ) ?>"
-                                                 aria-label="CO₂e emissions">
+                                            <div
+                                                class="climate-summary <?= h(
+                                                    $co2Class
+                                                ) ?>"
+                                                aria-label="CO₂e emissions">
 
                                                 <span class="climate-label">
 
-                                                    <span class="impact-dot <?= h(
-                                                        $dotClass
-                                                    ) ?>"
-                                                          aria-hidden="true">
+                                                    <span
+                                                        class="impact-dot <?= h(
+                                                            $dotClass
+                                                        ) ?>"
+                                                        aria-hidden="true">
                                                     </span>
 
                                                     <?= h(
                                                         $climateLabel
                                                     ) ?>
+
                                                 </span>
 
                                                 <?php if (
@@ -999,6 +1207,7 @@ $productSections = [
                                                     <div class="home-climate-value">
 
                                                         <strong>
+
                                                             <?= h(
                                                                 $climate[
                                                                     'formatted'
@@ -1008,12 +1217,15 @@ $productSections = [
                                                             kg CO₂e
 
                                                             <span class="climate-unit">
+
                                                                 <?= h(
                                                                     $climate[
                                                                         'unit'
                                                                     ]
                                                                 ) ?>
+
                                                             </span>
+
                                                         </strong>
 
                                                         <span class="home-climate-help">
@@ -1029,6 +1241,7 @@ $productSections = [
                                                                 aria-describedby="<?= h(
                                                                     $tooltipId
                                                                 ) ?>">
+
                                                                 ⓘ
                                                             </button>
 
@@ -1043,12 +1256,17 @@ $productSections = [
                                                                 <?= h(
                                                                     $instantText
                                                                 ) ?>
+
                                                             </span>
+
                                                         </span>
+
                                                     </div>
 
                                                     <?php if (
-                                                        $climate['is_example']
+                                                        $climate[
+                                                            'is_example'
+                                                        ]
                                                     ): ?>
 
                                                         <small class="example-note">
@@ -1064,73 +1282,99 @@ $productSections = [
                                                     </small>
 
                                                 <?php endif; ?>
+
                                             </div>
 
                                             <!-- ADD TO CART -->
-                                            <form class="home-add-to-cart"
-                                                  action="../Api/add_to_cart.php"
-                                                  method="post">
+                                            <form
+                                                class="home-add-to-cart"
+                                                action="../Api/add_to_cart.php"
+                                                method="post">
 
-                                                <input type="hidden"
-                                                       name="product_id"
-                                                       value="<?= $productId ?>">
+                                                <input
+                                                    type="hidden"
+                                                    name="product_id"
+                                                    value="<?= $productId ?>">
 
-                                                <input type="hidden"
-                                                       name="qty"
-                                                       value="1">
+                                                <input
+                                                    type="hidden"
+                                                    name="qty"
+                                                    value="1">
 
-                                                <input type="hidden"
-                                                       name="csrf_token"
-                                                       value="<?= h(
-                                                           csrfToken()
-                                                       ) ?>">
+                                                <input
+                                                    type="hidden"
+                                                    name="csrf_token"
+                                                    value="<?= h(
+                                                        csrfToken()
+                                                    ) ?>">
 
-                                                <button class="apply-button"
-                                                        type="submit">
+                                                <button
+                                                    class="apply-button"
+                                                    type="submit"
+                                                    aria-label="Add <?= h(
+                                                        $row['title']
+                                                    ) ?> to cart"
+                                                    title="Add to cart">
 
-                                                    <svg width="18"
-                                                         height="18"
-                                                         viewBox="0 0 24 24"
-                                                         fill="none"
-                                                         stroke="currentColor"
-                                                         stroke-width="1.8"
-                                                         stroke-linecap="round"
-                                                         stroke-linejoin="round"
-                                                         aria-hidden="true">
+                                                    <svg
+                                                        width="24"
+                                                        height="24"
+                                                        viewBox="0 0 24 24"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        stroke-width="1.8"
+                                                        stroke-linecap="round"
+                                                        stroke-linejoin="round"
+                                                        aria-hidden="true">
 
-                                                        <path d="M3 3h2l3 12h11l2-8H6"/>
+                                                        <path
+                                                            d="M3 3h2l3 12h11l2-8H6">
+                                                        </path>
 
-                                                        <circle cx="9"
-                                                                cy="20"
-                                                                r="1"/>
+                                                        <circle
+                                                            cx="9"
+                                                            cy="20"
+                                                            r="1">
+                                                        </circle>
 
-                                                        <circle cx="18"
-                                                                cy="20"
-                                                                r="1"/>
+                                                        <circle
+                                                            cx="18"
+                                                            cy="20"
+                                                            r="1">
+                                                        </circle>
                                                     </svg>
 
-                                                    <span class="home-cart-button-label">
+                                                    <span
+                                                        class="home-cart-button-label">
+
                                                         Add to cart
                                                     </span>
+
                                                 </button>
 
-                                                <p class="home-cart-message"
-                                                   aria-live="polite">
+                                                <p
+                                                    class="home-cart-message"
+                                                    aria-live="polite">
                                                 </p>
+
                                             </form>
+
                                         </div>
                                     </article>
 
                                 <?php endforeach; ?>
+
                             </div>
                         </section>
 
                     <?php endif; ?>
 
                 <?php endforeach; ?>
+
             </div>
 
         <?php endif; ?>
+
     </main>
 </div>
 
@@ -1141,13 +1385,17 @@ $productSections = [
 <footer id="about"
         class="site-footer">
 
-    <h2>About us</h2>
+    <h2>
+        About us
+    </h2>
 
     <p>
-        Flash Food is a grocery shopping prototype with climate
-        information for products and meals.
+        Flash Food is a grocery shopping prototype
+        with climate information for products and meals.
     </p>
+
 </footer>
 
 </body>
+
 </html>
