@@ -14,8 +14,8 @@
     --green-light: #eaf4e9;
 
     --low: #397d50;
-    --medium: #b58c37;
-    --high: #9a6c4f;
+    --medium: #936915;
+    --high: #a4460b;
 
     --success: #246f36;
     --error: #a12323;
@@ -1456,17 +1456,16 @@ select:focus-visible {
 /* ==========================================
    CART MESSAGE
    ========================================== */
-
 .home-cart-message {
     position: absolute;
 
     top: 46px;
     right: 0;
-
     z-index: 10;
 
-    width: 180px;
+    display: none;
 
+    width: 180px;
     margin: 0;
     padding: 8px 10px;
 
@@ -1479,12 +1478,12 @@ select:focus-visible {
 
     font-size: 11px;
     line-height: 1.35;
-
     text-align: right;
 }
 
-.home-cart-message:empty {
-    display: none;
+.home-cart-message[data-state="success"],
+.home-cart-message[data-state="error"] {
+    display: block;
 }
 
 .home-cart-message[data-state="success"] {
@@ -1494,6 +1493,7 @@ select:focus-visible {
 .home-cart-message[data-state="error"] {
     color: var(--error);
 }
+
 
 /* ==========================================
    CART ANIMATION
@@ -1873,4 +1873,119 @@ select:focus-visible {
 
         padding: 24px 20px;
     }
+}
+
+/* ==========================================
+   GREEN POINTS - WARM GOLD REWARD STRIP
+   Warm cream and gold accent with dark green brand text.
+   ========================================== */
+
+.home-rewards {
+    width: min(1450px, calc(100% - 40px));
+    margin: 0 auto 20px;
+    padding: 20px 28px;
+    background: #f4f0e5;
+    color: #174d32;
+    border-radius: 5px;
+    animation: rewards-reveal 850ms cubic-bezier(.2,.75,.3,1) both;
+}
+
+.home-rewards-inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+}
+
+.home-rewards-symbol {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    color: #b58c37;
+    transform-origin: center;
+    animation: rewards-gift-move 4.5s ease-in-out 1s infinite;
+}
+
+.home-rewards-copy h2 {
+    margin: 0 0 4px;
+    font-size: clamp(16px, 1.5vw, 20px);
+    line-height: 1.3;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+}
+
+.home-rewards-copy p {
+    margin: 0;
+    color: #405649;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.home-rewards-copy strong {
+    color: #174d32;
+    font-weight: 750;
+}
+
+.home-rewards-highlight {
+    position: relative;
+    white-space: nowrap;
+}
+
+.home-rewards-highlight::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -3px;
+    width: 100%;
+    height: 2px;
+    background: #b58c37;
+    transform: scaleX(0);
+    transform-origin: left;
+    animation: rewards-underline 700ms ease-out 750ms forwards;
+}
+
+@keyframes rewards-reveal {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes rewards-underline {
+    to { transform: scaleX(1); }
+}
+
+@keyframes rewards-gift-move {
+    0%, 84%, 100% { transform: translateY(0) rotate(0deg); }
+    89% { transform: translateY(-3px) rotate(-5deg); }
+    94% { transform: translateY(0) rotate(3deg); }
+}
+
+@media (max-width: 700px) {
+    .home-rewards {
+        width: calc(100% - 32px);
+        margin-bottom: 16px;
+        padding: 16px 18px;
+    }
+    .home-rewards-inner {
+        justify-content: flex-start;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    .home-rewards-symbol { width: 30px; height: 30px; }
+    .home-rewards-symbol svg { width: 24px; height: 24px; }
+    .home-rewards-copy p { font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home-rewards, .home-rewards-symbol,
+    .home-rewards-highlight::after { animation: none; }
+    .home-rewards-highlight::after { transform: scaleX(1); }
+}
+
+/* Gold emphasis overrides the generic reward strong rule. */
+.home-rewards-copy .home-rewards-highlight,
+.home-rewards-copy .home-rewards-discount {
+    color: #91691e;
 }

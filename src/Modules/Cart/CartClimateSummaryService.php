@@ -14,6 +14,7 @@ declare(strict_types=1);
  * - Driving equivalence
  * - Weighted average CO2e per kg
  * - Overall cart climate classification
+ * - Climate Challenge progress
  */
 final class CartClimateSummaryService
 {
@@ -306,6 +307,27 @@ final class CartClimateSummaryService
             }
         }
 
+        /*
+         * CLIMATE CHALLENGE
+         *
+         * Calculate how much the cart's weighted average
+         * must decrease to reach Low Impact.
+         *
+         * This only calculates progress.
+         * No points are awarded in this service.
+         */
+        $challengeRemainingPerKg = null;
+
+        if (
+            $averagePerKg !== null
+            && $classificationComplete
+        ) {
+            $challengeRemainingPerKg = max(
+                0.0,
+                $averagePerKg - (float) CO2_LOW_MAX
+            );
+        }
+
         return [
             // Product display data.
             'lines' => $lines,
@@ -336,7 +358,18 @@ final class CartClimateSummaryService
             'cart_climate_class' => $cartClimateClass,
             'cart_climate_rank' => $cartClimateRank,
             'classification_complete' =>
+                $classificationComplete,
+
+            // Climate Challenge display data.
+            'challenge_low_target_per_kg' =>
+                (float) CO2_LOW_MAX,
+
+            'challenge_remaining_per_kg' =>
+                $challengeRemainingPerKg,
+
+            'challenge_goal_reached' =>
                 $classificationComplete
+                && $cartClimateClass === 'low'
         ];
     }
 

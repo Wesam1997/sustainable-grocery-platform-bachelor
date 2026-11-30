@@ -59,8 +59,8 @@ final class MysqliOrderRepository implements OrderRepositoryInterface
     /**
      * Atomically places the active database cart.
      *
-     * The optional callback calculates climate data
-     * and Green Points for the purchased products.
+     * The optional callback calculates climate data.
+     * The eligible cart earns one 20-point challenge bonus.
      *
      * Automatic discount rules:
      * - At least 400 available points are required.
@@ -220,7 +220,7 @@ final class MysqliOrderRepository implements OrderRepositoryInterface
             }
 
             /*
-             * Calculate climate data and earned points.
+             * Calculate climate data and the order-level challenge bonus.
              */
             $totalCo2e = null;
             $earnedPoints = 0;
@@ -435,7 +435,7 @@ final class MysqliOrderRepository implements OrderRepositoryInterface
      * - qty
      * - rank
      * - co2e_line
-     * - green_points_earned (when calculated)
+     * - green_points_earned (always zero per product)
      *
      * Climate ranks:
      * 1 = Low
@@ -519,51 +519,8 @@ final class MysqliOrderRepository implements OrderRepositoryInterface
 
             $line['climate_rank'] = $rank;
 
-            /*
-             * Points are calculated by GreenPointsService
-             * through the checkout callback.
-             */
-            $points = $entry['green_points_earned'] ?? 0;
-
-            if (
-                !is_int($points)
-                || $points < 0
-            ) {
-                throw new RuntimeException(
-                    'invalid_green_points'
-                );
-            }
-
-            /*
-             * Medium, High and Unknown
-             * never earn points.
-             */
-            if ($rank !== 1 && $points !== 0) {
-                throw new RuntimeException(
-                    'points_not_allowed_for_product'
-                );
-            }
-
-            /*
-             * Low products may earn
-             * 10 points per purchased unit.
-             */
-            if (
-                $rank === 1
-                && $points !== 0
-                && $points !== (
-                    (int) $line['quantity']
-                    * GreenPointsService::POINTS_PER_LOW_PRODUCT
-                )
-            ) {
-                throw new RuntimeException(
-                    'invalid_low_product_points'
-                );
-            }
-
-            $line['green_points_earned'] = $points;
-
-            $earnedPoints += $points;
+            // Individual products no longer earn Green Points.
+            $line['green_points_earned'] = 0;
 
             /*
              * Existing CO2e calculation.
@@ -604,6 +561,23 @@ final class MysqliOrderRepository implements OrderRepositoryInterface
         $totalCo2e = $complete
             ? round($knownTotal, 4)
             : null;
+
+        // Award the Climate Challenge once per successfully placed order.
+        // The average must represent the entire cart, not just known items.
+        $average = $summary['average_per_kg'] ?? null;
+        $classificationComplete =
+            ($summary['classification_complete'] ?? false) === true;
+        $cartRank = (int) ($summary['cart_climate_rank'] ?? 0);
+
+        $eligible = $complete
+            && $classificationComplete
+            && $cartRank === 1
+            && is_numeric($average)
+            && is_finite((float) $average)
+            && (float) $average >= 0
+            && (float) $average <= 1.80;
+
+        $earnedPoints = $eligible ? 20 : 0;
 
         return [
             $lines,
