@@ -183,7 +183,7 @@ $productSections = [
     <title>Flash Food</title>
 
     <link rel="stylesheet"
-      href="../Style/HomeStyle.css?v=20261128-9">
+      href="../Style/HomeStyle.css?v=20261130-5">
 
     <style>
         .add-to-fav button.is-saved svg path {
@@ -395,6 +395,21 @@ $productSections = [
 
     </div>
 
+</section>
+
+<!-- GREEN POINTS REWARD ANNOUNCEMENT -->
+<section class="home-rewards" aria-label="Green Points rewards">
+    <div class="home-rewards-inner">
+        <span class="home-rewards-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V8M5 12h14M4 8h16v14H4zM12 8C9 8 6 7 6 4.8 6 3.2 7.1 2.5 8.5 3 10.2 3.5 11.3 6.1 12 8ZM12 8c3 0 6-1 6-3.2 0-1.6-1.1-2.3-2.5-1.8C13.8 3.5 12.7 6.1 12 8Z"/></svg></span>
+        <div class="home-rewards-copy">
+            <h2>Good choices deserve rewards.</h2>
+            <p>
+                Earn <strong class="home-rewards-highlight">20 Green Points</strong> on every completed
+                Low Climate Impact order.
+                Collect <strong>400 points</strong> for <strong class="home-rewards-discount">20% off</strong> a future order.
+            </p>
+        </div>
+    </div>
 </section>
 
 <div id="climate-anchor"></div>
@@ -1352,10 +1367,7 @@ $productSections = [
 
                                                 </button>
 
-                                                <p
-                                                    class="home-cart-message"
-                                                    aria-live="polite">
-                                                </p>
+                                                <p class="home-cart-message" aria-live="polite"></p>
 
                                             </form>
 

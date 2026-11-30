@@ -1,11 +1,9 @@
 <?php
-
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../Contracts/CartServiceInterface.php';
 require_once __DIR__ . '/../../Contracts/OrderRepositoryInterface.php';
 require_once __DIR__ . '/../Cart/CartClimateSummaryService.php';
-require_once __DIR__ . '/../Rewards/GreenPointsService.php';
 
 final class OrderService
 {
@@ -29,6 +27,7 @@ final class OrderService
         }
 
         if ($this->orders instanceof MysqliOrderRepository) {
+
             if ($this->climateSummary === null) {
                 return $this->orders->placeActiveCart(
                     $userId,
@@ -40,6 +39,7 @@ final class OrderService
                 $userId,
                 $address,
                 function (array $lines): array {
+
                     $cart = [];
 
                     foreach ($lines as $line) {
@@ -52,21 +52,20 @@ final class OrderService
                         ];
                     }
 
-                    // Reuse the existing climate calculation.
-                    $summary = $this->climateSummary->summarize($cart);
+                    // Calculate climate impact for the cart.
+                    $summary = $this->climateSummary->summarize(
+                        $cart
+                    );
 
-                    // Calculate points for individual products.
-                    $rewards = $this->greenPoints
-                        ?? new GreenPointsService();
+                    // Individual product Green Points
+                    // have been removed.
+                    //
+                    // The 20-point Climate Challenge reward
+                    // must be awarded once per eligible order
+                    // in the order repository.
 
                     foreach ($summary['lines'] as &$item) {
-                        $item['green_points_earned'] =
-                            $rewards->calculatePoints([
-                                [
-                                    'quantity' => (int) ($item['qty'] ?? 0),
-                                    'climate_rank' => (int) ($item['rank'] ?? 0)
-                                ]
-                            ]);
+                        $item['green_points_earned'] = 0;
                     }
 
                     unset($item);
