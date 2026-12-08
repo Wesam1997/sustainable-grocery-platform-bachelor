@@ -5,7 +5,6 @@ require_once __DIR__ . '/../Api/auth.php';
 require_once __DIR__ . '/../Api/catalog.php';
 require_once __DIR__ . '/../Api/climate_metrics.php';
 require_once __DIR__ . '/../Api/instant_comparisons.php';
-require_once __DIR__ . '/../src/Modules/Rewards/GreenPointsService.php';
 
 function product_h(mixed $value): string
 {
@@ -185,22 +184,14 @@ if ($product !== null && $showClimateValue) {
 }
 
 /* ==========================================
-   GREEN POINTS
+   GREEN POINTS INFORMATION
+   Points are awarded after a completed eligible
+   LOW CLIMATE IMPACT ORDER, not per product.
    ========================================== */
 
-// Only products with climate rank 1 earn points.
-
-$earnsGreenPoints =
-    $climateAvailable && $climateRank === 1;
-
-$pointsPerProduct =
-    GreenPointsService::POINTS_PER_LOW_PRODUCT;
-
-$rewardThreshold =
-    GreenPointsService::REWARD_THRESHOLD;
-
-$discountPercent =
-    GreenPointsService::DISCOUNT_PERCENT;
+$rewardPointsPerOrder = 20;
+$rewardThreshold = 400;
+$discountPercent = 20;
 
 /* ==========================================
    PRODUCT SIZE
@@ -288,7 +279,7 @@ $isFavorite = $product !== null
     <!-- PRODUCT DETAILS STYLES -->
     <link
         rel="stylesheet"
-        href="../Style/produktdetalej.css?v=20261103-7"
+        href="../Style/produktdetalej.css?v=20261130-3"
     >
     <script src="../Js/AddToFav.js?v=20261103-8" defer></script>
 
@@ -798,74 +789,25 @@ $isFavorite = $product !== null
             </section>
 
             <!-- ==================================
-                 GREEN CHOICE REWARD
+                 GREEN POINTS - ORDER REWARD
                  ================================== -->
-
-            <?php if ($earnsGreenPoints): ?>
-
-                <aside
-                    class="green-choice-reward"
-                    aria-label="Green Choice Reward"
-                >
-
-                    <div
-                        class="reward-icon"
-                        aria-hidden="true"
-                    >
-                        <svg
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.8"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                        >
-                            <circle cx="12" cy="9" r="7"/>
-
-                            <path
-                                d="m8 15-2 7 6-3 6 3-2-7"
-                            />
-
-                            <path
-                                d="m12 5 1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.4-2.5 1.4.6-2.8L8 7.9l2.8-.3Z"
-                            />
-                        </svg>
-                    </div>
-
-                    <div class="reward-copy">
-
-                        <span class="reward-eyebrow">
-                            GREEN CHOICE REWARD
-                        </span>
-
-                        <strong>
-                            Earn +<?= (int)$pointsPerProduct ?>
-                            Green Points
-                        </strong>
-
-                        <p>
-                            Buy this lower-impact product
-                            and earn
-                            <?= (int)$pointsPerProduct ?>
-                            points per item after checkout.
-
-                            Collect
-                            <?= (int)$rewardThreshold ?>
-                            points to get
-
-                            <b>
-                                <?= (int)$discountPercent ?>%
-                                off
-                            </b>
-
-                            a future order.
-                        </p>
-
-                    </div>
-
-                </aside>
-
-            <?php endif; ?>
+            <aside class="green-choice-reward" aria-label="Green Points order rewards">
+                <div class="reward-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.7"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="9" width="18" height="12" rx="2"/>
+                        <path d="M12 9v12M3 13h18M12 9H8.5a3 3 0 1 1 3-3c.3.8.5 1.8.5 3ZM12 9h3.5a3 3 0 1 0-3-3c-.3.8-.5 1.8-.5 3Z"/>
+                    </svg>
+                </div>
+                <div class="reward-copy">
+                    <strong>Earn <?= (int)$rewardPointsPerOrder ?> Green Points</strong>
+                    <p>Complete a Low Climate Impact order.</p>
+                    <span class="reward-discount">
+                        <?= (int)$rewardThreshold ?> points = <?= (int)$discountPercent ?>% off a future order.
+                    </span>
+                </div>
+            </aside>
 
             <!-- ==================================
                  PACK SIZE

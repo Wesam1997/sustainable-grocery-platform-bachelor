@@ -2,6 +2,44 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../src/Modules/Cart/CartController.php';
+
+$challengeCurrentCarKm = null;
+$challengeGoalCarKm = null;
+$challengeGoalPosition = null;
+$challengeCurrentPosition = null;
+$challengeCarFactor = is_array($car ?? null)
+    && is_numeric($car['factor'] ?? null)
+    ? (float) $car['factor']
+    : null;
+
+if (
+    $challengeCarFactor !== null
+    && is_finite($challengeCarFactor)
+    && $challengeCarFactor > 0
+    && is_numeric($averagePerKg ?? null)
+    && is_finite((float) $averagePerKg)
+    && (float) $averagePerKg >= 0
+) {
+    $challengeCurrentCarKm =
+        (float) $averagePerKg / $challengeCarFactor;
+    $challengeGoalCarKm =
+        (float) $challengeTargetPerKg / $challengeCarFactor;
+
+    $challengeScaleMax = max(
+        $challengeCurrentCarKm,
+        $challengeGoalCarKm,
+        0.1
+    ) * 1.1;
+
+    $challengeGoalPosition = min(
+        96,
+        max(4, ($challengeGoalCarKm / $challengeScaleMax) * 100)
+    );
+    $challengeCurrentPosition = min(
+        96,
+        max(4, ($challengeCurrentCarKm / $challengeScaleMax) * 100)
+    );
+}
 ?>
 <!doctype html>
 <html lang="en">
@@ -13,7 +51,7 @@ require_once __DIR__ . '/../src/Modules/Cart/CartController.php';
     <title>Shopping Cart | Flash Food</title>
 
     <link rel="stylesheet"
-          href="../Style/CartStyle.css?v=20261130-5">
+          href="../Style/CartStyle.css?v=20261208-1">
 
     <script src="../Js/cart.js" defer></script>
 </head>
@@ -343,6 +381,29 @@ require_once __DIR__ . '/../src/Modules/Cart/CartController.php';
                 <?php endforeach; ?>
 
 
+                <!-- CLEAR CART -->
+                <form method="post"
+                      action="inkobLister.php"
+                      class="clear-form">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="<?= cartEscape(
+                               csrfToken()
+                           ) ?>">
+
+                    <input type="hidden"
+                           name="action"
+                           value="clear">
+
+                    <button type="submit"
+                            class="clear-button"
+                            data-confirm-clear>
+                        Clear cart
+                    </button>
+                </form>
+
+
                 <!-- LOWER-IMPACT ALTERNATIVES -->
                 <?php if ($alternatives !== []): ?>
 
@@ -505,29 +566,6 @@ require_once __DIR__ . '/../src/Modules/Cart/CartController.php';
 
                 <?php endif; ?>
 
-
-                <!-- CLEAR CART -->
-                <form method="post"
-                      action="inkobLister.php"
-                      class="clear-form">
-
-                    <input type="hidden"
-                           name="csrf_token"
-                           value="<?= cartEscape(
-                               csrfToken()
-                           ) ?>">
-
-                    <input type="hidden"
-                           name="action"
-                           value="clear">
-
-                    <button type="submit"
-                            class="clear-button"
-                            data-confirm-clear>
-                        Clear cart
-                    </button>
-                </form>
-
             </section>
 
 
@@ -572,118 +610,6 @@ require_once __DIR__ . '/../src/Modules/Cart/CartController.php';
                     </p>
                 </section>
 
-
-                <!-- CLIMATE CHALLENGE -->
-
-<?php if ($challengeVisible): ?>
-
-    <section class="summary-card climate-challenge"
-             aria-labelledby="climate-challenge-title">
-
-        <div class="challenge-heading">
-            <div>
-                <p class="challenge-eyebrow">
-                    YOUR CLIMATE CHALLENGE
-                </p>
-                <h2 id="climate-challenge-title">
-                    Make your cart Low Impact
-                </h2>
-            </div>
-
-            <span class="challenge-reward">
-                +<?= (int) $challengeBonusPoints ?> points
-            </span>
-        </div>
-
-        <?php if (!$classificationComplete): ?>
-
-            <p class="challenge-description">
-                Some products are missing climate information.
-                Your progress cannot be calculated yet.
-            </p>
-
-        <?php elseif ($challengeCompleted): ?>
-
-            <p class="challenge-status challenge-success">
-                ✓ Low impact reached!
-            </p>
-
-            <p class="challenge-description">
-                Your cart has Low Climate Impact.
-                Complete your purchase to earn 20 Green Points.
-            </p>
-
-            <p class="challenge-footer">
-                Complete your purchase to earn
-                <?= (int) $challengeBonusPoints ?>
-                bonus points.
-            </p>
-
-        <?php else: ?>
-
-            <p class="challenge-description">
-                Reduce your cart’s average climate impact to
-                Low to qualify for 20 Green Points after checkout.
-            </p>
-
-            <div class="challenge-progress">
-                <span>Current impact</span>
-
-                <strong class="challenge-impact climate-<?= cartEscape(
-                    $cartClimateClass
-                ) ?>">
-                    <?= number_format(
-                        (float) $averagePerKg,
-                        2,
-                        '.',
-                        ''
-                    ) ?>
-                    kg CO₂e/kg
-                </strong>
-            </div>
-
-            <div class="challenge-progress">
-                <span>Low-impact target</span>
-
-                <strong class="challenge-target">
-                    ≤ <?= number_format(
-                        $challengeTargetPerKg,
-                        2,
-                        '.',
-                        ''
-                    ) ?>
-                    kg CO₂e/kg
-                </strong>
-            </div>
-
-            <?php if ($challengeRemainingPerKg !== null): ?>
-
-                <p class="challenge-remaining">
-                    Reduce by
-                    <strong>
-                        <?= number_format(
-                            (float) $challengeRemainingPerKg,
-                            2,
-                            '.',
-                            ''
-                        ) ?>
-                        kg CO₂e/kg
-                    </strong>
-                    to reach your goal.
-                </p>
-
-            <?php endif; ?>
-
-            <p class="challenge-footer">
-                +<?= (int) $challengeBonusPoints ?>
-                bonus points after successful checkout.
-            </p>
-
-        <?php endif; ?>
-
-    </section>
-
-<?php endif; ?>
 
                 <section class="summary-card climate-card">
 
@@ -903,6 +829,27 @@ require_once __DIR__ . '/../src/Modules/Cart/CartController.php';
                                     only products with known
                                     climate impact and weight
                                     are included.
+                                </p>
+
+                            <?php endif; ?>
+
+                            <?php if (
+                                $challengeVisible
+                                && $classificationComplete
+                                && $cartClimateClass === 'high'
+                                && $challengeGoalCarKm !== null
+                            ): ?>
+
+                                <p class="cart-challenge-message">
+                                    Lower your average to about
+                                    <strong><?= number_format(
+                                        $challengeGoalCarKm,
+                                        1,
+                                        '.',
+                                        ''
+                                    ) ?> km by car per kg</strong>
+                                    to earn
+                                    <strong>+<?= (int) $challengeBonusPoints ?> points</strong>.
                                 </p>
 
                             <?php endif; ?>
