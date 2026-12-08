@@ -1,187 +1,100 @@
-
 /**
- * Flash Food - Profile Interactions
- *
- * File: Js/profile.js
- *
- * Responsibilities:
- * - Navigate between profile sections
- * - Highlight the active sidebar link
- * - Update navigation while scrolling
- * - Support keyboard navigation
- *
- * No business logic or API requests.
+ * Flash Food - Profile navigation
+ * Handles active sidebar links and section scrolling.
  */
 
 (() => {
     "use strict";
 
-    function initializeProfileNavigation() {
+    const links = Array.from(
+        document.querySelectorAll(
+            ".side-nav .side-link[data-section]"
+        )
+    );
 
-        const navigationLinks = Array.from(
-            document.querySelectorAll(
-                ".side-nav .side-link[data-section]"
-            )
-        );
+    const sections = links
+        .map((link) => {
+            const sectionId = link.dataset.section;
+            const section = document.getElementById(sectionId);
 
-        if (navigationLinks.length === 0) {
-            return;
-        }
+            return section ? { link, section, sectionId } : null;
+        })
+        .filter(Boolean);
 
-        // Match links with existing page sections.
-        const sections = navigationLinks
-            .map((link) => {
-                const sectionId = link.dataset.section;
+    if (sections.length === 0) {
+        return;
+    }
 
-                const section = document.getElementById(
-                    sectionId
-                );
+    function setActiveSection(sectionId) {
+        sections.forEach(({ link, sectionId: id }) => {
+            const active = id === sectionId;
+            link.classList.toggle("selected", active);
 
-                return section
-                    ? { link, section, sectionId }
-                    : null;
-            })
-            .filter(Boolean);
+            if (active) {
+                link.setAttribute("aria-current", "location");
+            } else {
+                link.removeAttribute("aria-current");
+            }
+        });
+    }
 
-        if (sections.length === 0) {
-            return;
-        }
+    function updateActiveSection() {
+        const scrollOffset = 150;
+        let activeSectionId = sections[0].sectionId;
 
-        /**
-         * Update the selected sidebar link.
-         */
-        function setActiveSection(sectionId) {
-
-            sections.forEach(({ link, sectionId: id }) => {
-
-                const isActive = id === sectionId;
-
-                link.classList.toggle(
-                    "selected",
-                    isActive
-                );
-
-                if (isActive) {
-                    link.setAttribute(
-                        "aria-current",
-                        "location"
-                    );
-                } else {
-                    link.removeAttribute(
-                        "aria-current"
-                    );
-                }
-            });
-        }
-
-        /**
-         * Navigate to a section when clicked.
-         * Native anchor navigation handles
-         * scrolling, URL hash and keyboard use.
-         */
-        sections.forEach(({ link, sectionId }) => {
-
-            link.addEventListener("click", () => {
-                setActiveSection(sectionId);
-            });
-
+        sections.forEach(({ section, sectionId }) => {
+            if (section.getBoundingClientRect().top <= scrollOffset) {
+                activeSectionId = sectionId;
+            }
         });
 
-        /**
-         * Determine which section is closest
-         * to the current scroll position.
-         */
-        function updateActiveSection() {
+        setActiveSection(activeSectionId);
+    }
 
-            const scrollOffset = 150;
+    links.forEach((link) => {
+        link.addEventListener("click", () => {
+            setActiveSection(link.dataset.section);
+        });
+    });
 
-            let activeSectionId = sections[0].sectionId;
+    let scrollScheduled = false;
 
-            sections.forEach(({ section, sectionId }) => {
-
-                const sectionTop =
-                    section.getBoundingClientRect().top;
-
-                if (sectionTop <= scrollOffset) {
-                    activeSectionId = sectionId;
-                }
-
-            });
-
-            setActiveSection(activeSectionId);
-        }
-
-        /**
-         * Keep navigation synchronized
-         * with browser scrolling.
-         */
-        let scrollScheduled = false;
-
-        window.addEventListener(
-            "scroll",
-            () => {
-
-                if (scrollScheduled) {
-                    return;
-                }
-
-                scrollScheduled = true;
-
-                window.requestAnimationFrame(() => {
-                    updateActiveSection();
-                    scrollScheduled = false;
-                });
-
-            },
-            { passive: true }
-        );
-
-        /**
-         * Support browser back/forward navigation.
-         */
-        window.addEventListener("hashchange", () => {
-
-            const sectionId = decodeURIComponent(
-                window.location.hash.slice(1)
-            );
-
-            const exists = sections.some(
-                (item) => item.sectionId === sectionId
-            );
-
-            if (exists) {
-                setActiveSection(sectionId);
-            } else {
-                updateActiveSection();
+    window.addEventListener(
+        "scroll",
+        () => {
+            if (scrollScheduled) {
+                return;
             }
 
-        });
+            scrollScheduled = true;
 
-        // Set the initial active section.
-        const initialSectionId = decodeURIComponent(
+            window.requestAnimationFrame(() => {
+                updateActiveSection();
+                scrollScheduled = false;
+            });
+        },
+        { passive: true }
+    );
+
+    window.addEventListener("hashchange", () => {
+        const sectionId = decodeURIComponent(
             window.location.hash.slice(1)
         );
 
-        const initialMatch = sections.find(
-            (item) => item.sectionId === initialSectionId
-        );
-
-        if (initialMatch) {
-            setActiveSection(initialSectionId);
+        if (sections.some((item) => item.sectionId === sectionId)) {
+            setActiveSection(sectionId);
         } else {
             updateActiveSection();
         }
-    }
+    });
 
-    if (document.readyState === "loading") {
+    const initialSectionId = decodeURIComponent(
+        window.location.hash.slice(1)
+    );
 
-        document.addEventListener(
-            "DOMContentLoaded",
-            initializeProfileNavigation
-        );
-
+    if (sections.some((item) => item.sectionId === initialSectionId)) {
+        setActiveSection(initialSectionId);
     } else {
-        initializeProfileNavigation();
+        updateActiveSection();
     }
-
 })();

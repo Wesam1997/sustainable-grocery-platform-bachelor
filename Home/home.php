@@ -1394,19 +1394,6 @@ $productSections = [
      FOOTER
      ========================================== -->
 
-<footer id="about"
-        class="site-footer">
-
-    <h2>
-        About us
-    </h2>
-
-    <p>
-        Flash Food is a grocery shopping prototype
-        with climate information for products and meals.
-    </p>
-
-</footer>
 
 </body>
 

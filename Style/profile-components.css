@@ -1,4 +1,3 @@
-
 /* ==========================================
    FLASH FOOD - PROFILE COMPONENTS
    File: Style/profile-components.css
@@ -510,9 +509,8 @@
 
 .purchase-product {
     display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 16px;
+    align-items: center;
+    gap: 14px;
     padding: 13px 0;
     border-bottom: 1px solid #edf1ed;
 }
@@ -524,8 +522,29 @@
 .purchase-product-info {
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
     gap: 5px;
+    flex: 1;
     min-width: 0;
+}
+
+.purchase-product-image {
+    width: 70px;
+    height: 70px;
+    flex: 0 0 70px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #f1f4ef;
+    color: #748578;
+}
+
+.purchase-product-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 .purchase-product-info strong {
@@ -542,6 +561,80 @@
     white-space: nowrap;
     color: #245d39;
     font-size: 14px;
+    font-weight: 650;
+}
+
+.purchase-climate-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.purchase-climate-low {
+    color: #247142;
+    background: #e7f3e8;
+}
+
+.purchase-climate-medium {
+    color: #916817;
+    background: #fff3d9;
+}
+
+.purchase-climate-high {
+    color: #a94839;
+    background: #fce9e5;
+}
+
+.purchase-product-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+}
+
+.purchase-action-form {
+    margin: 0;
+}
+
+.purchase-icon-button {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid #d5e2d7;
+    border-radius: 10px;
+    background: #fff;
+    color: #245d39;
+    transition: background-color .15s ease, border-color .15s ease,
+        transform .15s ease;
+}
+
+.purchase-icon-button:hover:not(:disabled) {
+    border-color: #9db9a2;
+    background: #f3f8f3;
+}
+
+.purchase-icon-button:active:not(:disabled) {
+    transform: scale(.96);
+}
+
+.purchase-icon-button:disabled {
+    cursor: wait;
+    opacity: .6;
+}
+
+.purchase-icon-button svg {
+    width: 21px;
+    height: 21px;
+}
+
+.purchase-favorite-button.is-saved svg path {
+    fill: #e84a67;
+    stroke: #e84a67;
 }
 
 .purchase-order-total,
@@ -826,7 +919,28 @@
     }
 
     .purchase-product {
-        gap: 10px;
+        display: grid;
+        grid-template-columns: 56px minmax(0, 1fr);
+        align-items: center;
+        gap: 8px 10px;
+    }
+
+    .purchase-product-image {
+        width: 56px;
+        height: 56px;
+        flex-basis: 56px;
+        grid-row: span 2;
+    }
+
+    .purchase-product-actions {
+        grid-column: 2;
+        justify-self: end;
+        gap: 7px;
+    }
+
+    .purchase-icon-button {
+        width: 36px;
+        height: 36px;
     }
 
     .orders-table {

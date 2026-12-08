@@ -145,6 +145,7 @@ final class MysqliOrderHistoryReader implements OrderHistoryReaderInterface
                 oi.order_id,
                 oi.product_id,
                 oi.product_title,
+                p.image AS product_image,
                 oi.quantity,
                 oi.unit_price,
                 oi.line_total,
@@ -154,6 +155,8 @@ final class MysqliOrderHistoryReader implements OrderHistoryReaderInterface
             FROM order_items AS oi
             INNER JOIN orders AS o
                 ON o.id = oi.order_id
+            LEFT JOIN proudkt AS p
+                ON p.id = oi.product_id
             WHERE oi.order_id IN ($placeholders)
               AND o.user_id = ?
             ORDER BY oi.order_id DESC, oi.id ASC
@@ -188,6 +191,10 @@ final class MysqliOrderHistoryReader implements OrderHistoryReaderInterface
 
             $orders[$orderId]['items'][] = [
                 'product_id' => (int) $item['product_id'],
+
+                'image' => (string) (
+                    $item['product_image'] ?? ''
+                ),
 
                 'title' => (string) $item['product_title'],
 

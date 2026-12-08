@@ -439,87 +439,53 @@
 
 
 /* ==========================================
-   GREEN CHOICE REWARD
+   GREEN POINTS - ORDER REWARDS
+   Warm muted gold, consistent with Home banner
    ========================================== */
 
 .green-choice-reward {
-    display: grid;
-
-    grid-template-columns:
-        66px minmax(0, 1fr);
-
-    align-items: center;
-    gap: 17px;
-
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
     margin-top: 18px;
-    padding: 17px 19px;
-
-    border: 1px solid #d9edcf;
-    border-radius: 18px;
-
-    background: linear-gradient(
-        115deg,
-        #eef9e8,
-        #f8fcf5
-    );
+    padding: 18px 20px;
+    background: #f4f0e5;
+    border: 1px solid #e8dfcb;
+    border-radius: 8px;
 }
 
 .reward-icon {
     display: grid;
     place-items: center;
-
-    width: 60px;
-    height: 60px;
-
-    border-radius: 16px;
-
-    color: #39913e;
-    background: #e0f2d4;
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    color: #b58c37;
+    background: transparent;
 }
 
-.reward-icon svg {
-    width: 37px;
-    height: 37px;
-}
-
-.reward-copy {
-    min-width: 0;
-}
-
-.reward-eyebrow {
-    display: block;
-
-    margin-bottom: 4px;
-
-    color: #318c35;
-
-    font-size: 12px;
-    font-weight: 850;
-    letter-spacing: 0.025em;
-}
-
+.reward-icon svg { width: 26px; height: 26px; }
+.reward-copy { min-width: 0; }
 .reward-copy strong {
     display: block;
-
-    color: #173d26;
-
-    font-size: 18px;
-    font-weight: 850;
+    color: #174d32;
+    font-size: 17px;
+    font-weight: 750;
+    line-height: 1.35;
 }
-
 .reward-copy p {
-    margin: 5px 0 0;
-
+    margin: 6px 0;
     color: #435648;
-
     font-size: 13px;
-    line-height: 1.55;
+    line-height: 1.5;
 }
-
-.reward-copy b {
-    color: #1a7439;
+.reward-copy .reward-discount {
+    display: block;
+    color: #91691e;
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.5;
 }
-
 
 /* ==========================================
    PACK SIZE
@@ -902,21 +868,8 @@
     }
 
     .green-choice-reward {
-        grid-template-columns:
-            50px minmax(0, 1fr);
-
         gap: 12px;
-        padding: 14px;
-    }
-
-    .reward-icon {
-        width: 48px;
-        height: 48px;
-    }
-
-    .reward-icon svg {
-        width: 30px;
-        height: 30px;
+        padding: 15px;
     }
 }
 

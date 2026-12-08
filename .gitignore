@@ -13,3 +13,4 @@ Home/homekopi
 *.backup.css
 
 *.backup.php
+.env.local

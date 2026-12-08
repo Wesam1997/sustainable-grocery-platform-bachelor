@@ -379,6 +379,198 @@ button {
     font-size: 17px;
 }
 
+/* CLIMATE CHALLENGE */
+
+.climate-challenge {
+    padding: 18px 20px 17px;
+}
+
+.challenge-heading {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 11px;
+    margin-bottom: 18px;
+}
+
+.challenge-eyebrow {
+    margin: 0 0 5px;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: .08em;
+}
+
+.climate-challenge h2 {
+    margin: 0;
+    color: var(--dark);
+    font-size: 17px;
+    line-height: 1.3;
+}
+
+.challenge-reward {
+    display: inline-flex;
+    align-items: center;
+    min-height: 0;
+    padding: 0;
+    color: var(--green-dark);
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.challenge-description {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.challenge-status {
+    margin: 0 0 14px;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.challenge-success {
+    color: var(--green-dark);
+}
+
+.challenge-comparison {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 26px minmax(0, 1fr);
+    align-items: stretch;
+    gap: 8px;
+}
+
+.challenge-value {
+    min-width: 0;
+}
+
+.challenge-value-label {
+    display: block;
+    min-height: 32px;
+    margin-bottom: 7px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.3;
+}
+
+.challenge-value-output {
+    display: block;
+    padding: 0;
+    font-size: 16px;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.challenge-value-current .challenge-value-output {
+    color: #b74c3b;
+}
+
+.challenge-value-goal .challenge-value-output {
+    color: var(--green-dark);
+}
+
+.challenge-value-unit {
+    display: block;
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.challenge-comparison-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--green-dark);
+}
+
+.challenge-car-icon {
+    width: 25px;
+    height: 18px;
+}
+
+.challenge-basis {
+    margin: 9px 0 0;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.challenge-meter {
+    position: relative;
+    height: 22px;
+    margin: 16px 5px 3px;
+}
+
+.challenge-meter-track {
+    position: absolute;
+    top: 9px;
+    right: 0;
+    left: 0;
+    height: 2px;
+    border-radius: 999px;
+    background: #e5ebe7;
+}
+
+.challenge-meter-marker {
+    position: absolute;
+    top: 6px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    transform: translateX(-50%);
+}
+
+.challenge-meter-goal {
+    left: var(--goal-position);
+    background: var(--green);
+}
+
+.challenge-meter-current {
+    left: var(--current-position);
+    background: #d96b55;
+}
+
+.climate-challenge[data-state="complete"] .challenge-meter-current {
+    background: var(--green);
+}
+
+.challenge-legend {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.challenge-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.challenge-legend-dot {
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border-radius: 50%;
+    background: var(--green);
+}
+
+.challenge-legend-current .challenge-legend-dot {
+    background: #d96b55;
+}
+
+.climate-challenge[data-state="complete"]
+.challenge-legend-current .challenge-legend-dot {
+    background: var(--green);
+}
+
+.challenge-footer {
+    margin: 13px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
 .summary-row,
 .summary-total {
     display: flex;
@@ -537,6 +729,18 @@ button {
 
 /* CLIMATE BREAKDOWN */
 
+.cart-challenge-message {
+    margin: 14px 0 0;
+    color: var(--green-dark);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.cart-challenge-message strong {
+    font-weight: 750;
+}
+
 .breakdown {
     display: grid;
     gap: 9px;
@@ -594,15 +798,6 @@ button {
 
 .empty-icon {
     font-size: 38px;
-}
-
-.empty-state h2 {
-    margin-bottom: 5px;
-}
-
-.empty-state p {
-    color: var(--muted);
-    margin-bottom: 22px;
 }
 
 /* ACCESSIBILITY */
@@ -716,6 +911,19 @@ button {
 
     .item-count {
         font-size: 12px;
+    }
+
+    .climate-challenge {
+        padding: 18px;
+    }
+
+    .challenge-comparison {
+        gap: 7px;
+        grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr);
+    }
+
+    .challenge-value-output {
+        font-size: 14px;
     }
 }
     
