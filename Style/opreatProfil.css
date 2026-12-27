@@ -78,3 +78,22 @@ h1 { margin: 0; font-size: 36px; text-align: center; letter-spacing: -1px; }
     h1 { font-size: 29px; }
     .register-subtitle { font-size: 14px; }
 }
+
+/* Email verification */
+#verificationSection {
+    margin-top: 20px;
+}
+
+#verificationSection .verification-reminder {
+    margin-top: 12px;
+}
+
+#resendVerification {
+    background: none;
+    border: none;
+    padding: 5px;
+    color: #397844;
+    text-decoration: underline;
+    cursor: pointer;
+    font: inherit;
+}

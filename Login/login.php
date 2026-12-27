@@ -16,7 +16,7 @@ if (currentUser() !== null) {
 
     <title>Log in – Flash Food</title>
 
-    <link rel="stylesheet" href="../Style/Login.css?v=3">
+    <link rel="stylesheet" href="../Style/Login.css?v=20261227-1">
     <script src="../Js/login.js?v=4" defer></script>
 </head>
 <body>
@@ -167,22 +167,12 @@ if (currentUser() !== null) {
         <div
             id="verificationSection"
             class="register-link"
-            style="margin-top: 16px;"
         >
             <p>Didn't receive your verification email?</p>
 
             <button
                 id="resendVerification"
                 type="button"
-                style="
-                    background: none;
-                    border: none;
-                    padding: 4px;
-                    color: #397844;
-                    text-decoration: underline;
-                    cursor: pointer;
-                    font: inherit;
-                "
             >
                 Resend verification email
             </button>

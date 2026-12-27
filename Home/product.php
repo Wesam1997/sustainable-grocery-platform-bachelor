@@ -273,7 +273,7 @@ $isFavorite = $product !== null
     <!-- HOME HEADER STYLES -->
     <link
         rel="stylesheet"
-        href="../Style/HomeStyle.css?v=20261103-7"
+        href="../Style/HomeStyle.css?v=20261227-2"
     >
 
     <!-- PRODUCT DETAILS STYLES -->
@@ -281,15 +281,6 @@ $isFavorite = $product !== null
         rel="stylesheet"
         href="../Style/produktdetalej.css?v=20261130-3"
     >
-    <script src="../Js/AddToFav.js?v=20261103-8" defer></script>
-
-    <!-- SAVED HEART STYLES -->
-    <style>
-        .add-to-fav button.is-saved svg path {
-            fill: #e84a67;
-            stroke: #e84a67;
-        }
-    </style>
 
     <!-- SAVED PRODUCT IDS FROM PHP -->
     <script>
@@ -310,13 +301,13 @@ $isFavorite = $product !== null
 
     <!-- ADD TO CART -->
     <script
-        src="../Js/addToCartScript.js"
+        src="../Js/addToCartScript.js?v=20261227-1"
         defer
     ></script>
 
     <!-- WISHLIST: ONE SHARED HANDLER -->
     <script
-        src="../Js/AddToFav.js?v=20261103-7"
+        src="../Js/AddToFav.js?v=20261227-2"
         defer
     ></script>
 </head>
@@ -847,6 +838,7 @@ $isFavorite = $product !== null
 
             <form
                 class="cart-form add-to-cart"
+                data-ajax-cart
                 action="../Api/add_to_cart.php"
                 method="post"
             >

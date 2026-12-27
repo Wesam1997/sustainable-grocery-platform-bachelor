@@ -1,0 +1,9 @@
+﻿{
+  "name": "flash-food",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sustainable Grocery Shopping Platform",
+  "scripts": {
+    "dev": "C:\\xampp\\php\\php.exe -S localhost:8000"
+  }
+}
