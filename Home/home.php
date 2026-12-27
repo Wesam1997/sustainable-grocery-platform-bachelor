@@ -183,14 +183,7 @@ $productSections = [
     <title>Flash Food</title>
 
     <link rel="stylesheet"
-      href="../Style/HomeStyle.css?v=20261130-5">
-
-    <style>
-        .add-to-fav button.is-saved svg path {
-            fill: #e84a67;
-            stroke: #e84a67;
-        }
-    </style>
+      href="../Style/HomeStyle.css?v=20261227-2">
 
     <script>
         window.flashFoodSavedIds =
@@ -203,7 +196,11 @@ $productSections = [
             ) ?>;
     </script>
 
-    <script src="../Js/Home.js?v=20261128-1"
+    <script src="../Js/Home.js?v=20261227-1"
+            defer>
+    </script>
+
+    <script src="../Js/addToCartScript.js?v=20261227-1"
             defer>
     </script>
 
@@ -1303,6 +1300,7 @@ $productSections = [
                                             <!-- ADD TO CART -->
                                             <form
                                                 class="home-add-to-cart"
+                                                data-ajax-cart
                                                 action="../Api/add_to_cart.php"
                                                 method="post">
 
@@ -1367,7 +1365,7 @@ $productSections = [
 
                                                 </button>
 
-                                                <p class="home-cart-message" aria-live="polite"></p>
+                                                <p class="home-cart-message" data-cart-message aria-live="polite"></p>
 
                                             </form>
 
@@ -1394,6 +1392,15 @@ $productSections = [
      FOOTER
      ========================================== -->
 
+<footer id="about"
+        class="site-footer">
+
+    <h2>
+        About us
+    </h2>
+
+    
+</footer>
 
 </body>
 

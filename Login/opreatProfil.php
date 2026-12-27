@@ -11,7 +11,7 @@ require_once __DIR__ . '/../Api/auth.php';
 
     <title>Create account – Flash Food</title>
 
-    <link rel="stylesheet" href="../Style/opreatProfil.css?v=4">
+    <link rel="stylesheet" href="../Style/opreatProfil.css?v=20261227-1">
     <script src="../Js/opreatProfil.js?v=4" defer></script>
 </head>
 <body>
@@ -262,7 +262,6 @@ require_once __DIR__ . '/../Api/auth.php';
         <div
             id="verificationSection"
             class="login-text"
-            style="margin-top: 20px;"
             hidden
         >
             <p>
@@ -270,22 +269,13 @@ require_once __DIR__ . '/../Api/auth.php';
                 to verify your account.
             </p>
 
-            <p style="margin-top: 12px;">
+            <p class="verification-reminder">
                 Didn't receive the email?
             </p>
 
             <button
                 id="resendVerification"
                 type="button"
-                style="
-                    background: none;
-                    border: none;
-                    padding: 5px;
-                    color: #397844;
-                    text-decoration: underline;
-                    cursor: pointer;
-                    font: inherit;
-                "
             >
                 Resend verification email
             </button>

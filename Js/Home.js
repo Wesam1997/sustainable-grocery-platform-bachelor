@@ -381,136 +381,7 @@
     }
 
     /* ==========================================
-       4. ADD TO CART
-       ========================================== */
-
-    function setupAddToCart() {
-        document.querySelectorAll('.home-add-to-cart').forEach(form => {
-            if (form.dataset.flashCartReady === 'true') {
-                return;
-            }
-
-            const button = form.querySelector(
-                'button[type="submit"]'
-            );
-
-            const message = form.querySelector(
-                '.home-cart-message'
-            );
-
-            if (!button || !message) {
-                return;
-            }
-
-            form.dataset.flashCartReady = 'true';
-
-            form.addEventListener('submit', async event => {
-                event.preventDefault();
-
-                if (form.dataset.busy === 'true') {
-                    return;
-                }
-
-                form.dataset.busy = 'true';
-                button.disabled = true;
-
-                // Hide any previous message while adding the item.
-                message.textContent = '';
-                message.hidden = true;
-                delete message.dataset.state;
-
-                const body = new FormData(form);
-                body.set('ajax', '1');
-
-                try {
-                    const response = await fetch(form.action, {
-                        method: 'POST',
-                        body,
-                        credentials: 'same-origin',
-                        headers: {
-                            Accept: 'application/json'
-                        }
-                    });
-
-                    const data = await response.json();
-
-                    if (!response.ok || data.ok !== true) {
-                        throw new Error(
-                            data.message ||
-                            data.error ||
-                            'Could not add the product. Please try again.'
-                        );
-                    }
-
-                    /* UPDATE CART COUNT */
-
-                    if (
-                        data.count !== undefined &&
-                        data.count !== null
-                    ) {
-                        const count = Number(data.count);
-
-                        if (Number.isInteger(count) && count >= 0) {
-                            document
-                                .querySelectorAll('.cart-count')
-                                .forEach(counter => {
-                                    counter.textContent = String(count);
-                                });
-                        }
-                    }
-
-                    /* CART ICON ANIMATION */
-
-                    const icon = document.getElementById('cart-icon');
-
-                    const reducedMotion = window.matchMedia(
-                        '(prefers-reduced-motion: reduce)'
-                    ).matches;
-
-                    if (icon && !reducedMotion) {
-                        icon.classList.remove('is-shaking');
-
-                        // Restart the animation.
-                        void icon.offsetWidth;
-
-                        icon.classList.add('is-shaking');
-
-                        icon.addEventListener(
-                            'animationend',
-                            () => {
-                                icon.classList.remove('is-shaking');
-                            },
-                            { once: true }
-                        );
-                    }
-
-                    // No success message is shown.
-                } catch (error) {
-                    message.hidden = false;
-                    message.dataset.state = 'error';
-
-                    if (error instanceof SyntaxError) {
-                        message.textContent =
-                            'The server returned an unexpected response. Check your cart before trying again.';
-                    } else if (error instanceof TypeError) {
-                        message.textContent =
-                            'Connection problem. Check your cart before trying again.';
-                    } else {
-                        message.textContent =
-                            error instanceof Error
-                                ? error.message
-                                : 'Could not add the product. Please try again.';
-                    }
-                } finally {
-                    form.dataset.busy = 'false';
-                    button.disabled = false;
-                }
-            });
-        });
-    }
-
-    /* ==========================================
-       5. INITIALIZE HOME PAGE
+       4. INITIALIZE HOME PAGE
        ========================================== */
 
     function initialize() {
@@ -527,11 +398,10 @@
         );
 
         setupClimateHover();
-        setupAddToCart();
     }
 
     /* ==========================================
-       6. WAIT FOR DOM
+       5. WAIT FOR DOM
        ========================================== */
 
     if (document.readyState === 'loading') {

@@ -1153,6 +1153,11 @@ select:focus-visible {
     height: 23px;
 }
 
+.add-to-fav button.is-saved svg path {
+    fill: #e84a67;
+    stroke: #e84a67;
+}
+
 /* ==========================================
    PRODUCT CONTENT
    ========================================== */
