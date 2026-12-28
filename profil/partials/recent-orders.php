@@ -334,6 +334,7 @@ krsort($dateGroups);
 
                                                         <form
                                                             class="cart-form add-to-cart purchase-action-form"
+                                                            data-ajax-cart
                                                             action="../Api/add_to_cart.php"
                                                             method="post">
 

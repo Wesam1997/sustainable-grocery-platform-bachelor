@@ -16,7 +16,7 @@ require_once __DIR__
  * Database: flashfood_test
  *
  * Business rules:
- * - Low climate impact products earn 10 points per unit.
+ * - An eligible low-impact order earns 20 points once per order.
  * - 400 available points give an automatic 20% discount.
  * - Exactly 400 points are spent per redemption.
  * - Remaining points are preserved.
@@ -327,7 +327,7 @@ final class GreenPointsCheckoutIntegrationTest extends TestCase
      * Create an active shopping cart
      * with one product costing 100 DKK.
      */
-    private function createCart(): int
+    private function createCart(int $quantity = 1): int
     {
         $stmt = $this->db->prepare(
             "INSERT INTO carts
@@ -352,8 +352,6 @@ final class GreenPointsCheckoutIntegrationTest extends TestCase
              VALUES (?, ?, ?)'
         );
 
-        $quantity = 1;
-
         $stmt->bind_param(
             'iii',
             $cartId,
@@ -372,11 +370,19 @@ final class GreenPointsCheckoutIntegrationTest extends TestCase
      * performed during checkout.
      *
      * Climate rank 1 = Low.
-     * Each purchased unit earns 10 points.
+     * A complete low-impact cart earns 20 points per order.
+     * Each test product represents one kilogram per unit.
      */
-    private function climateCallback(): callable
-    {
-        return static function (array $lines): array {
+    private function climateCallback(
+        int $rank = 1,
+        ?float $average = 1.0,
+        bool $classificationComplete = true
+    ): callable {
+        return static function (array $lines) use (
+            $rank,
+            $average,
+            $classificationComplete
+        ): array {
             $summaryLines = [];
 
             foreach ($lines as $line) {
@@ -385,14 +391,19 @@ final class GreenPointsCheckoutIntegrationTest extends TestCase
                 $summaryLines[] = [
                     'id' => (int) $line['product_id'],
                     'qty' => $quantity,
-                    'rank' => 1,
-                    'co2e_line' => 1.0 * $quantity,
-                    'green_points_earned' => 10 * $quantity,
+                    'rank' => $rank,
+                    'co2e_line' => $average === null
+                        ? null
+                        : $average * $quantity,
+                    'green_points_earned' => 0,
                 ];
             }
 
             return [
                 'lines' => $summaryLines,
+                'average_per_kg' => $average,
+                'classification_complete' => $classificationComplete,
+                'cart_climate_rank' => $rank,
             ];
         };
     }
@@ -400,7 +411,7 @@ final class GreenPointsCheckoutIntegrationTest extends TestCase
     /**
      * Place an order through the real repository.
      */
-    private function checkout(): int
+    private function checkout(?callable $calculateClimate = null): int
     {
         $repository = new MysqliOrderRepository(
             $this->db
@@ -409,7 +420,7 @@ final class GreenPointsCheckoutIntegrationTest extends TestCase
         return $repository->placeActiveCart(
             $this->userId,
             'Test Delivery Address',
-            $this->climateCallback()
+            $calculateClimate ?? $this->climateCallback()
         );
     }
 
@@ -543,13 +554,13 @@ final class GreenPointsCheckoutIntegrationTest extends TestCase
         );
 
         $this->assertSame(
-            10,
+            20,
             (int) $order['green_points_earned']
         );
 
-        // 399 + 10 = 409.
+        // 399 + 20 = 419.
         $this->assertSame(
-            409,
+            419,
             $this->getBalance()
         );
 
@@ -597,13 +608,13 @@ final class GreenPointsCheckoutIntegrationTest extends TestCase
         );
 
         $this->assertSame(
-            10,
+            20,
             (int) $order['green_points_earned']
         );
 
-        // 400 - 400 + 10 = 10.
+        // 400 - 400 + 20 = 20.
         $this->assertSame(
-            10,
+            20,
             $this->getBalance()
         );
 
@@ -652,13 +663,13 @@ final class GreenPointsCheckoutIntegrationTest extends TestCase
         );
 
         $this->assertSame(
-            10,
+            20,
             (int) $order['green_points_earned']
         );
 
-        // 450 - 400 + 10 = 60.
+        // 450 - 400 + 20 = 70.
         $this->assertSame(
-            60,
+            70,
             $this->getBalance()
         );
     }
@@ -698,9 +709,9 @@ final class GreenPointsCheckoutIntegrationTest extends TestCase
             0.001
         );
 
-        // 10 points remain after first checkout.
+        // 20 points remain after first checkout.
         $this->assertSame(
-            10,
+            20,
             $this->getBalance()
         );
 
@@ -717,7 +728,7 @@ final class GreenPointsCheckoutIntegrationTest extends TestCase
 
         /*
          * No second discount:
-         * only 10 points were available.
+         * only 20 points were available.
          */
         $this->assertSame(
             0,
@@ -737,13 +748,13 @@ final class GreenPointsCheckoutIntegrationTest extends TestCase
         );
 
         /*
-         * First purchase earned 10.
-         * Second purchase earned 10.
+         * First purchase earned 20.
+         * Second purchase earned 20.
          *
-         * Final balance = 20.
+         * Final balance = 40.
          */
         $this->assertSame(
-            20,
+            40,
             $this->getBalance()
         );
     }
@@ -869,7 +880,7 @@ final class GreenPointsCheckoutIntegrationTest extends TestCase
         );
 
         $this->assertSame(
-            10,
+            20,
             $this->getBalance()
         );
 
@@ -877,5 +888,67 @@ final class GreenPointsCheckoutIntegrationTest extends TestCase
             'ordered',
             $this->getCartStatus($cartId)
         );
+    }
+
+    /**
+     * Multiple units in the same qualifying order earn only 20 points.
+     */
+    public function testLowImpactOrderEarnsTwentyPointsOnceForMultipleUnits(): void
+    {
+        $cartId = $this->createCart(3);
+        $order = $this->getOrder($this->checkout());
+
+        $this->assertEqualsWithDelta(300.00, (float) $order['total_price'], 0.001);
+        $this->assertSame(20, (int) $order['green_points_earned']);
+        $this->assertSame(20, $this->getBalance());
+        $this->assertSame('ordered', $this->getCartStatus($cartId));
+    }
+
+    /**
+     * A second request cannot complete the same already ordered cart.
+     */
+    public function testRepeatingCheckoutDoesNotAwardGreenPointsTwice(): void
+    {
+        $cartId = $this->createCart();
+        $orderId = $this->checkout();
+        $this->assertSame(20, (int) $this->getOrder($orderId)['green_points_earned']);
+
+        try {
+            $this->checkout();
+            $this->fail('A cart that has already been ordered cannot be checked out again.');
+        } catch (InvalidArgumentException $error) {
+            $this->assertSame('cart_empty', $error->getMessage());
+        }
+
+        $this->assertSame(20, $this->getBalance());
+        $this->assertSame('ordered', $this->getCartStatus($cartId));
+
+        $stmt = $this->db->prepare('SELECT COUNT(*) AS order_count FROM orders WHERE user_id = ?');
+        $stmt->bind_param('i', $this->userId);
+        $stmt->execute();
+        $row = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        $this->assertSame(1, (int) $row['order_count']);
+    }
+
+    public function testHighImpactOrderDoesNotEarnGreenPoints(): void
+    {
+        $cartId = $this->createCart();
+        $orderId = $this->checkout($this->climateCallback(3, 6.0, true));
+
+        $this->assertSame(0, (int) $this->getOrder($orderId)['green_points_earned']);
+        $this->assertSame(0, $this->getBalance());
+        $this->assertSame('ordered', $this->getCartStatus($cartId));
+    }
+
+    public function testIncompleteClassificationDoesNotEarnGreenPoints(): void
+    {
+        $cartId = $this->createCart();
+        $orderId = $this->checkout($this->climateCallback(0, null, false));
+
+        $this->assertSame(0, (int) $this->getOrder($orderId)['green_points_earned']);
+        $this->assertSame(0, $this->getBalance());
+        $this->assertSame('ordered', $this->getCartStatus($cartId));
     }
 }

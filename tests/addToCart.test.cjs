@@ -1,11 +1,11 @@
-const assert = require('node:assert/strict');
+﻿const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { test } = require('node:test');
 
 const source = fs.readFileSync(
-    path.join(__dirname, '../../Js/addToCartScript.js'), 'utf8'
+    path.join(__dirname, '../Js/addToCartScript.js'), 'utf8'
 );
 
 function harness({ inlineMessage = true, optIn = true, reducedMotion = false } = {}) {
@@ -194,3 +194,4 @@ test('invalid count leaves counters unchanged and reduced motion skips shaking',
     assert.equal(h.classes.has('is-shaking'), false);
     assert.equal(h.animationListeners.length, 0);
 });
+
