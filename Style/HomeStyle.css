@@ -1994,3 +1994,4 @@ select:focus-visible {
 .home-rewards-copy .home-rewards-discount {
     color: #91691e;
 }
+#wishlist-icon.is-shaking,#wishlist-link.wishlist-arrival svg{animation:wishlistShake .55s ease-in-out;transform-origin:center}@keyframes wishlistShake{0%,100%{transform:rotate(0)}20%,60%{transform:rotate(-12deg)}40%,80%{transform:rotate(12deg)}}@media(prefers-reduced-motion:reduce){#wishlist-icon.is-shaking,#wishlist-link.wishlist-arrival svg{animation:none}}
